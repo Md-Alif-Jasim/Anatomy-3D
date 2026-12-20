@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0a0e13" />
+  <title>Anatomy Lab · 3D</title>
+  <meta name="claude:search" content="Anatomy Lab is an interactive 3D human anatomy study app. Rotate a male or female body, toggle skeleton, muscle, organ, vessel and nerve layers, tap any structure for its name and notes, and take Find-it and Name-it quizzes. Dark, Complete Anatomy-style viewer; also known as a 3D anatomy atlas." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2712%27 fill=%27%234fd1c5%27/%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="./index-Br-qeUgl.js"></script>
+  <link rel="stylesheet" crossorigin href="./index-ZCGtS7VF.css">
+</head>
+<body>
+  <div id="app" data-tab="">
+    <canvas id="gl"></canvas>
+
+    <div id="loader">
+      <div class="loader-box">
+        <div class="loader-title">Anatomy Lab</div>
+        <div class="loader-sub" id="loaderText">Loading 3D body…</div>
+        <div class="bar"><i id="loaderBar"></i></div>
+      </div>
+    </div>
+
+    <header id="topbar">
+      <div class="brand"><span class="dot"></span>Anatomy Lab</div>
+      <div class="top-actions">
+        <div class="seg" id="sexSeg" role="group" aria-label="Body">
+          <button data-sex="male" class="on">Male</button>
+          <button data-sex="female">Female</button>
+        </div>
+        <button id="btnReset" class="icon" aria-label="Reset view" title="Reset view">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="pill" class="pill hidden"></div>
+    <div id="tip" class="tip hidden"></div>
+    <div id="hint" class="hint">Drag to rotate · pinch to zoom · tap a structure</div>
+
+    <!-- Info card for the selected structure -->
+    <section id="info" class="card hidden" aria-live="polite">
+      <button id="infoClose" class="x" aria-label="Close">×</button>
+      <div class="info-chips" id="infoChips"></div>
+      <h2 id="infoTitle"></h2>
+      <p id="infoText"></p>
+      <div class="info-actions">
+        <button id="actFocus">Focus</button>
+        <button id="actIsolate">Isolate</button>
+        <button id="actHide">Hide</button>
+        <button id="actPair" class="hidden">Show pair</button>
+      </div>
+    </section>
+
+    <!-- Quiz question card -->
+    <section id="qhud" class="card hidden" aria-live="polite">
+      <div class="q-head">
+        <span id="qCount"></span>
+        <span id="qScore"></span>
+        <button class="link" id="qEnd">End</button>
+      </div>
+      <div class="q-prompt" id="qPrompt"></div>
+      <div class="muted small" id="qSub"></div>
+      <div class="q-options" id="qOptions"></div>
+      <div class="q-feedback" id="qFeedback"></div>
+      <div class="q-actions">
+        <button id="qReveal">Show me</button>
+        <button id="qSkip">Skip</button>
+        <button class="primary hidden" id="qNext">Next</button>
+      </div>
+    </section>
+
+    <!-- Panels -->
+    <section id="sheet">
+      <div class="grab" id="grab"></div>
+
+      <div class="panel" id="p-layers">
+        <h3>Layers</h3>
+        <div class="chips" id="layerChips"></div>
+        <div class="presets" id="presets">
+          <button data-preset="skeleton">Skeleton</button>
+          <button data-preset="muscles">Muscles</button>
+          <button data-preset="organs">Organs</button>
+          <button data-preset="circulation">Circulation</button>
+          <button data-preset="nerves">Nervous</button>
+          <button data-preset="all">Everything</button>
+        </div>
+
+        <h3>Color by</h3>
+        <div class="seg wide" id="colorSeg">
+          <button data-mode="natural" class="on">Natural</button>
+          <button data-mode="system">Organ system</button>
+          <button data-mode="region">Region</button>
+          <button data-mode="side">Left / Right</button>
+        </div>
+        <div class="legend" id="legend"></div>
+
+        <h3>Display</h3>
+        <label class="slider">Skin opacity
+          <input type="range" id="skinOp" min="10" max="100" value="35" />
+        </label>
+        <label class="switch"><input type="checkbox" id="fade" checked /><span>Fade everything else when one is selected</span></label>
+        <button class="ghost-btn" id="btnShowAll">Unhide all structures</button>
+        <div class="credit">
+          Anatomy: BodyParts3D © The Database Center for Life Science (CC BY 4.0); female organs: Human Reference Atlas 3D Reference Organs, HuBMAP (CC BY 4.0); female body: MakeHuman (CC0). Models modified by open-anatomy-3d (<a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noopener" style="color:inherit">github.com/MervinR07/open-anatomy-3d</a>), CC BY 4.0. For education only, not for diagnosis or clinical decisions.
+        </div>
+      </div>
+
+      <div class="panel" id="p-explore">
+        <h3>Structures</h3>
+        <input id="search" type="search" placeholder="Search 140+ structures…" autocomplete="off" />
+        <div id="list"></div>
+      </div>
+
+      <div class="panel" id="p-quiz">
+        <div id="q-setup">
+          <h3>Quiz</h3>
+          <div class="seg wide" id="qMode">
+            <button data-qmode="find" class="on">Find it</button>
+            <button data-qmode="name">Name it</button>
+          </div>
+          <p class="muted" id="qModeHelp">You get a name. Tap that structure on the body.</p>
+          <h3>Include</h3>
+          <div class="chips" id="qSystems"></div>
+          <button class="primary" id="qStart">Start 10 questions</button>
+          <div class="muted small" id="qBest"></div>
+        </div>
+
+        <div id="q-run" class="hidden">
+          <h3>Round in progress</h3>
+          <p class="muted">Answer in the card at the bottom of the screen.</p>
+          <button class="ghost-btn" id="qEnd2">End round</button>
+        </div>
+
+        <div id="q-done" class="hidden">
+          <h3>Round complete</h3>
+          <div class="big" id="qFinal"></div>
+          <div class="muted" id="qMissedTitle"></div>
+          <div id="qMissed" class="list-compact"></div>
+          <button class="primary" id="qAgain">Play again</button>
+          <button class="ghost-btn" id="qBack">Change settings</button>
+        </div>
+      </div>
+    </section>
+
+    <nav id="tabs">
+      <button data-tab="layers">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
+        <span>Layers</span>
+      </button>
+      <button data-tab="explore">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Explore</span>
+      </button>
+      <button data-tab="quiz">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1 1-1.1 1.8"/><path d="M12 17h.01"/></svg>
+        <span>Quiz</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="toast"></div>
+  </div>
+</body>
+</html>
