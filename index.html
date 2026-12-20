@@ -7,8 +7,8 @@
   <title>Anatomy Lab · 3D</title>
   <meta name="claude:search" content="Anatomy Lab is an interactive 3D human anatomy study app. Rotate a male or female body, toggle skeleton, muscle, organ, vessel and nerve layers, tap any structure for its name and notes, and take Find-it and Name-it quizzes. Dark, Complete Anatomy-style viewer; also known as a 3D anatomy atlas." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2712%27 fill=%27%234fd1c5%27/%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./index-Br-qeUgl.js"></script>
-  <link rel="stylesheet" crossorigin href="./index-ZCGtS7VF.css">
+  <script type="module" crossorigin src="./index-Bw-10GJI.js"></script>
+  <link rel="stylesheet" crossorigin href="./index-CK4OAxtZ.css">
 </head>
 <body>
   <div id="app" data-tab="">
@@ -28,6 +28,7 @@
         <div class="seg" id="sexSeg" role="group" aria-label="Body">
           <button data-sex="male" class="on">Male</button>
           <button data-sex="female">Female</button>
+          <button data-sex="detail">Detailed</button>
         </div>
         <button id="btnReset" class="icon" aria-label="Reset view" title="Reset view">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
@@ -45,6 +46,8 @@
       <div class="info-chips" id="infoChips"></div>
       <h2 id="infoTitle"></h2>
       <p id="infoText"></p>
+      <dl id="infoFields" class="fields hidden"></dl>
+      <div id="infoGroups" class="info-groups hidden"></div>
       <div class="info-actions">
         <button id="actFocus">Focus</button>
         <button id="actIsolate">Isolate</button>
@@ -102,6 +105,7 @@
         </label>
         <label class="switch"><input type="checkbox" id="fade" checked /><span>Fade everything else when one is selected</span></label>
         <button class="ghost-btn" id="btnShowAll">Unhide all structures</button>
+        <div class="credit" id="creditDetail" hidden>Detailed mode: BodyParts3D 4.0 © The Database Center for Life Science (CC BY 4.0), via the MIT-licensed Human Atlas project (github.com/ashemag/human-atlas). Names and notes are study aids; confirm against your course textbook.</div>
         <div class="credit">
           Anatomy: BodyParts3D © The Database Center for Life Science (CC BY 4.0); female organs: Human Reference Atlas 3D Reference Organs, HuBMAP (CC BY 4.0); female body: MakeHuman (CC0). Models modified by open-anatomy-3d (<a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noopener" style="color:inherit">github.com/MervinR07/open-anatomy-3d</a>), CC BY 4.0. For education only, not for diagnosis or clinical decisions.
         </div>
@@ -109,7 +113,7 @@
 
       <div class="panel" id="p-explore">
         <h3>Structures</h3>
-        <input id="search" type="search" placeholder="Search 140+ structures…" autocomplete="off" />
+        <input id="search" type="search" placeholder="Search any bone, muscle, vessel, nerve…" autocomplete="off" />
         <div id="list"></div>
       </div>
 
